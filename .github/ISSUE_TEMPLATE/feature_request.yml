@@ -1,0 +1,26 @@
+name: Feature request
+description: An improvement to collection, topology, health rules, UI, or mail
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is hard today
+      description: The real disk or array situation you are trying to handle.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Collector, Topology, Health rules, Web UI, i18n, Mail rules, Docker / deploy, Other]
+  - type: textarea
+    id: alt
+    attributes:
+      label: Alternatives considered

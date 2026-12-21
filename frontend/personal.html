@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh" class="i18n-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/logo.png?v=2">
+  <title>Scruhuge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/profile.js"></script>
+  <script>
+    (function(){
+      var corners = prefGet("corners") !== "round";
+      document.documentElement.classList.toggle("corners-sharp", corners);
+      var stripeOn = prefGet("cardStripeEnabled") !== "false";
+      var stripe = stripeOn ? (prefGet("cardStripe") || "top") : "";
+      document.documentElement.classList.toggle("stripe-off", !stripeOn);
+      document.documentElement.classList.toggle("stripe-right", stripe === "right");
+      document.documentElement.classList.toggle("stripe-top", stripe === "top");
+      document.documentElement.classList.toggle("stripe-bottom", stripe === "bottom");
+    })();
+  </script>
+</head>
+<body class="theme-light" data-page="personal">
+  <div class="app-container">
+    <nav class="navbar">
+      <div class="nav-left">
+        <h1 class="nav-brand"><img src="img/logo.png?v=2" alt="" class="nav-logo">Scruhuge</h1>
+      </div>
+            <div class="nav-right">
+        <button class="btn btn-sm icon-only" id="btnRefresh" type="button" title="" aria-label="refresh">↻</button>
+        <select id="navLang" class="nav-lang" title=""></select>
+        <button class="btn btn-sm" id="btnTheme" type="button"></button>
+        <div class="dropdown" id="userDropdown">
+          <span class="nav-user" id="navUser"></span>
+          <div class="dropdown-content">
+            <a href="personal.html" data-i18n="personalSettings">个人设置</a>
+            <a id="menuSystemSettings" href="system.html" style="display:none;" data-i18n="systemSettings">系统设置</a>
+            <a onclick="logout()" data-i18n="logout">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <div>
+        <div class="page-label" data-i18n="settings">设置</div>
+        <h2 class="page-title" data-i18n="personalSettings">个人设置</h2>
+      </div>
+    </div>
+
+    <div class="settings-content">
+      <div class="settings-section">
+        <div class="settings-card">
+          <div class="form-row">
+            <label data-i18n="language">语言</label>
+            <select id="selectLang" class="form-select"></select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="autoRefresh">自动刷新间隔</label>
+            <select id="selectAutoRefresh" class="form-select">
+              <option value="0" data-i18n="refreshManual">手动刷新</option>
+              <option value="1" data-i18n="refresh1s">1 秒</option>
+              <option value="5" data-i18n="refresh5s">5 秒</option>
+              <option value="15" data-i18n="refresh15s">15 秒</option>
+              <option value="30" data-i18n="refresh30s">30 秒</option>
+              <option value="60" data-i18n="refresh60s">1 分钟</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="theme">主题</label>
+            <select id="selectTheme" class="form-select">
+              <option value="light" data-i18n="themeLight">浅色</option>
+              <option value="dark" data-i18n="themeDark">深色</option>
+              <option value="system" selected data-i18n="themeSystem">跟随系统</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="corners">边角</label>
+            <select id="selectCorners" class="form-select">
+              <option value="round" data-i18n="cornersRound">圆角</option>
+              <option value="sharp" selected data-i18n="cornersSharp">尖角</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="statusMark">状态水印</label>
+            <label class="checkbox-label"><input type="checkbox" id="chkStatusMark" checked><span data-i18n="statusMarkHint">在卡片右下角显示状态图标</span></label>
+          </div>
+          <div class="form-row">
+            <label data-i18n="cardStripeEnabled">状态彩条</label>
+            <label class="checkbox-label"><input type="checkbox" id="chkCardStripe" checked><span data-i18n="cardStripeHint">在硬盘卡片边缘显示状态彩条</span></label>
+          </div>
+          <div class="form-row" id="cardStripeRow">
+            <label data-i18n="cardStripe">状态彩条位置</label>
+            <select id="selectCardStripe" class="form-select">
+              <option value="left" data-i18n="stripeLeft">左侧</option>
+              <option value="right" data-i18n="stripeRight">右侧</option>
+              <option value="top" selected data-i18n="stripeTop">上侧</option>
+              <option value="bottom" data-i18n="stripeBottom">下侧</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="defaultView">默认视图</label>
+            <select id="selectView" class="form-select">
+              <option value="cards" data-i18n="cards">卡片</option>
+              <option value="table" data-i18n="table">表格</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="defaultSort">默认排序</label>
+            <select id="selectSort" class="form-select">
+              <option value="name" data-i18n="sortByName">按名称</option>
+              <option value="model" data-i18n="sortByModel">按型号</option>
+              <option value="serial" data-i18n="sortBySerial">按序列号</option>
+              <option value="path" data-i18n="sortByPath">按路径</option>
+              <option value="custom" selected data-i18n="custom">自定义</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="groupByArray">按阵列分组</label>
+            <input type="checkbox" id="chkGroupByArray" checked>
+          </div>
+          <div class="form-row">
+            <label data-i18n="groupByDevice">按设备分组</label>
+            <input type="checkbox" id="chkGroupByDevice" checked>
+          </div>
+          <div class="form-row">
+            <label data-i18n="showDeviceAddress">显示设备地址</label>
+            <input type="checkbox" id="chkShowDeviceAddress" checked>
+          </div>
+          <div class="form-row">
+            <label data-i18n="showArrayTopology">显示阵列拓扑</label>
+            <select id="selectArrayTopology" class="form-select">
+              <option value="none" data-i18n="arrayTopoNone">不显示</option>
+              <option value="data" data-i18n="arrayTopoData">仅显示数据盘</option>
+              <option value="all" selected data-i18n="arrayTopoAll">完全显示</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label data-i18n="cardColumns">卡片列数</label>
+            <select id="selectColumns" class="form-select">
+              <option value="auto" selected data-i18n="columnsAuto">自适应</option>
+              <option value="2" data-i18n="columns2">2 列</option>
+              <option value="3" data-i18n="columns3">3 列</option>
+              <option value="4" data-i18n="columns4">4 列</option>
+              <option value="5" data-i18n="columns5">5 列</option>
+            </select>
+          </div>
+          <div class="form-row form-row-stack">
+            <label data-i18n="cardFields">卡片显示内容</label>
+            <div class="checkbox-wrap">
+              <label class="checkbox-label"><input type="checkbox" id="cardShowStatus" checked><span data-i18n="status">状态</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="cardShowCapacity" checked><span data-i18n="capacity">容量</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="cardShowTemp" checked><span data-i18n="temperature">温度</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="cardShowGroup"><span data-i18n="array">所属阵列</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="cardShowModel" checked><span data-i18n="model">型号</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="cardShowSerial" checked><span data-i18n="serial">序列号</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="cardShowPath"><span data-i18n="hardwarePath">硬件路径</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="cardShowUpdate" checked><span data-i18n="lastUpdate">最后更新</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="cardShowNote" checked><span data-i18n="note">备注</span></label>
+            </div>
+          </div>
+          <div class="form-row">
+            <label data-i18n="updateFormat">更新时间显示</label>
+            <select id="selectUpdateFormat" class="form-select">
+              <option value="relative" data-i18n="relative">已过时长</option>
+              <option value="absolute" selected data-i18n="absolute">时间点</option>
+            </select>
+          </div>
+          <div class="form-row form-row-stack">
+            <label data-i18n="tableFields">表格显示内容</label>
+            <div class="checkbox-wrap">
+              <label class="checkbox-label"><input type="checkbox" id="tableShowStatus" checked><span data-i18n="status">状态</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="tableShowCapacity" checked><span data-i18n="capacity">容量</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="tableShowTemp" checked><span data-i18n="temperature">温度</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="tableShowGroup"><span data-i18n="array">所属阵列</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="tableShowModel" checked><span data-i18n="model">型号</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="tableShowSerial" checked><span data-i18n="serial">序列号</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="tableShowPath"><span data-i18n="hardwarePath">硬件路径</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="tableShowUpdate"><span data-i18n="lastUpdate">最后更新</span></label>
+              <label class="checkbox-label"><input type="checkbox" id="tableShowNote" checked><span data-i18n="note">备注</span></label>
+            </div>
+          </div>
+          
+          <button class="btn btn-primary" type="button" id="btnSavePersonal" data-i18n="savePersonal">保存个人设置</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3 data-i18n="hiddenDevices">已隐藏设备</h3>
+        <div class="settings-card">
+          <p class="muted" data-i18n="hiddenEntryHint">隐藏的硬盘不会出现在总览中，详情和其他功能仍可使用。</p>
+          <div class="section-actions">
+            <a class="btn" href="hidden.html" data-i18n="openHiddenList">打开已隐藏设备</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="settingsToast" class="settings-toast" style="display:none;"></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Scruhuge single-host deployment. The web container includes the local collector,
+# so it needs the same privileged host access as a collector. For more disk hosts,
+# add remote collectors with docker/collector.compose.yml and list them in the UI.
+services:
+  scruhuge-web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      platforms:
+        - linux/amd64
+    image: scruhuge-web:local
+    container_name: scruhuge-web
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../config:/opt/scruhuge/config
+      - /dev:/dev:ro
+      - /run/udev:/run/udev:ro
+      - /:/host:ro
+    environment:
+      TZ: Asia/Shanghai
+      SCRUHUGE_HOST_ROOT: /host

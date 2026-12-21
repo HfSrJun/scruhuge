@@ -1,0 +1,23 @@
+# Optional remote collector. The web app already collects its own host locally;
+# run this only on additional machines that have disks. Set SCRUHUGE_COLLECTOR_TOKEN
+# and enter the same token when adding each collector in the web app.
+#
+#   docker compose -f docker/docker-compose.yml up -d     # web host (includes local)
+#   docker compose -f docker/collector.compose.yml up -d  # each extra disk host
+services:
+  scruhuge-collector:
+    image: scruhuge-collector:local
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    ports:
+      - "3100:3100"
+    environment:
+      TZ: Asia/Shanghai
+      SCRUHUGE_HOST_ROOT: /host
+      # Clients must send this value as Authorization: Bearer <token>.
+      SCRUHUGE_COLLECTOR_TOKEN: ${SCRUHUGE_COLLECTOR_TOKEN:-}
+    volumes:
+      - /dev:/dev:ro
+      - /run/udev:/run/udev:ro
+      - /:/host:ro

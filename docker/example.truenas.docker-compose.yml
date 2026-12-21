@@ -1,0 +1,19 @@
+# TrueNAS SCALE custom app: one web container with its built-in local collector.
+# Replace /mnt/POOL/DATASET with your config dataset. Additional disk hosts can
+# run docker/collector.compose.yml and be added under System settings -> Collectors.
+services:
+  scruhuge-web:
+    image: scruhuge-web:local
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    ports:
+      - "3000:3000"
+    environment:
+      TZ: Asia/Shanghai
+      SCRUHUGE_HOST_ROOT: /host
+    volumes:
+      - /mnt/POOL/DATASET:/opt/scruhuge/config
+      - /dev:/dev:ro
+      - /run/udev:/run/udev:ro
+      - /:/host:ro

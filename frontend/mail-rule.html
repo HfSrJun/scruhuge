@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh" class="i18n-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/logo.png?v=2">
+  <title>Scruhuge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/profile.js"></script>
+  <script>
+    (function(){
+      var corners = prefGet("corners") !== "round";
+      document.documentElement.classList.toggle("corners-sharp", corners);
+      var stripeOn = prefGet("cardStripeEnabled") !== "false";
+      var stripe = stripeOn ? (prefGet("cardStripe") || "top") : "";
+      document.documentElement.classList.toggle("stripe-off", !stripeOn);
+      document.documentElement.classList.toggle("stripe-right", stripe === "right");
+      document.documentElement.classList.toggle("stripe-top", stripe === "top");
+      document.documentElement.classList.toggle("stripe-bottom", stripe === "bottom");
+    })();
+  </script>
+</head>
+<body class="theme-light" data-page="mail-rule">
+  <div class="app-container">
+    <nav class="navbar">
+      <div class="nav-left">
+        <h1 class="nav-brand"><img src="img/logo.png?v=2" alt="" class="nav-logo">Scruhuge</h1>
+      </div>
+            <div class="nav-right">
+        <button class="btn btn-sm icon-only" id="btnRefresh" type="button" title="" aria-label="refresh">↻</button>
+        <select id="navLang" class="nav-lang" title=""></select>
+        <button class="btn btn-sm" id="btnTheme" type="button"></button>
+        <div class="dropdown" id="userDropdown">
+          <span class="nav-user" id="navUser"></span>
+          <div class="dropdown-content">
+            <a href="personal.html" data-i18n="personalSettings">个人设置</a>
+            <a id="menuSystemSettings" href="system.html" style="display:none;" data-i18n="systemSettings">系统设置</a>
+            <a onclick="logout()" data-i18n="logout">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <div>
+        <div class="page-label" data-i18n="systemSettings">系统设置</div>
+        <h2 class="page-title" id="rulePageTitle" data-i18n="addRule">添加规则</h2>
+      </div>
+      <a class="btn" href="system.html" data-i18n="backToSystem">返回系统设置</a>
+    </div>
+
+    <form id="ruleForm" class="rule-page">
+      <section class="rule-section">
+        <h3 data-i18n="editRule">编辑规则</h3>
+        <div class="form-row">
+          <label data-i18n="name">名称</label>
+          <input type="text" id="ruleName" class="form-input" required>
+        </div>
+        <div class="form-row">
+          <label data-i18n="subject">主题</label>
+          <input type="text" id="ruleSubject" class="form-input">
+        </div>
+        <div class="form-row">
+          <label data-i18n="enableRule">启用规则</label>
+          <input type="checkbox" id="ruleEnabled">
+        </div>
+        <div class="form-row">
+          <label data-i18n="triggerType">触发方式</label>
+          <select id="ruleTrigger" class="form-select">
+            <option value="condition" data-i18n="triggerCondition">条件触发</option>
+            <option value="schedule" data-i18n="triggerSchedule">定时触发</option>
+          </select>
+        </div>
+        <div id="ruleConditionBlock">
+          <div class="form-row">
+            <label data-i18n="condition">条件</label>
+            <select id="ruleCondition" class="form-select">
+              <option value="status_warning" data-i18n="condStatusWarning">硬盘状态为警告</option>
+              <option value="status_failed" data-i18n="condStatusFailed">硬盘状态为故障</option>
+              <option value="offline" data-i18n="condOffline">硬盘离线</option>
+              <option value="temp_over" data-i18n="condTemp">温度高于阈值</option>
+              <option value="attr_compare" data-i18n="condAttr">指定参数大于/小于</option>
+              <option value="attr_delta" data-i18n="condDelta">变化量大于</option>
+            </select>
+          </div>
+          <div class="form-row" id="ruleTempRow">
+            <label data-i18n="tempThreshold">温度阈值</label>
+            <input type="number" id="ruleTempThreshold" class="form-input" value="50">
+          </div>
+          <div id="ruleAttrRow" style="display:none;">
+            <div class="form-row">
+              <label data-i18n="attrNumber">参数号</label>
+              <input type="text" id="ruleAttrId" class="form-input" placeholder="194">
+            </div>
+            <div class="form-row">
+              <label data-i18n="compare">比较</label>
+              <select id="ruleAttrOp" class="form-select">
+                <option value="gt" data-i18n="greaterThan">大于</option>
+                <option value="lt" data-i18n="lessThan">小于</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label data-i18n="thresholdValue">阈值</label>
+              <input type="number" id="ruleAttrValue" class="form-input" value="0">
+            </div>
+            <div class="form-row" id="ruleDeltaRow" style="display:none;">
+              <label data-i18n="deltaSeconds">时间段（秒）</label>
+              <input type="number" min="1" step="1" id="ruleDeltaSeconds" class="form-input" value="3600">
+            </div>
+            <p class="muted form-hint" id="ruleDeltaHint" style="display:none;" data-i18n="deltaIntervalHint">时间段小于采集间隔时，通常要等到下次手动采集才会触发。</p>
+          </div>
+          <div class="form-row">
+            <label data-i18n="frequency">频率</label>
+            <select id="ruleFreq" class="form-select">
+              <option value="once" data-i18n="freqOnce">仅单次，条件消失后重置</option>
+              <option value="cooldown" data-i18n="freqCooldown">冷却后可再次触发</option>
+            </select>
+          </div>
+          <div class="form-row" id="ruleCooldownRow">
+            <label data-i18n="cooldownSec">冷却（秒）</label>
+            <input type="number" min="1" step="1" id="ruleCooldown" class="form-input" value="3600">
+          </div>
+        </div>
+        <div id="ruleScheduleBlock" style="display:none;">
+          <div class="form-row">
+            <label data-i18n="scheduleEvery">周期（秒）</label>
+            <input type="number" min="1" step="1" id="ruleScheduleEvery" class="form-input" value="86400">
+          </div>
+        </div>
+      </section>
+
+      <section class="rule-section">
+        <h3 data-i18n="targetDisks">作用硬盘</h3>
+        <div class="disk-toolbar">
+          <button class="btn btn-sm" type="button" id="btnSelectAllDisks" data-i18n="selectAll">全选</button>
+          <button class="btn btn-sm" type="button" id="btnSelectNoneDisks" data-i18n="selectNone">全不选</button>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkGroupDisks">
+            <span data-i18n="groupByArray">按阵列分组</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkGroupDevices">
+            <span data-i18n="groupByDevice">按设备分组</span>
+          </label>
+        </div>
+        <div id="ruleDisks" class="disk-picker"><div class="muted disk-loading" data-i18n="loadingDisks">正在加载硬盘列表...</div></div>
+      </section>
+
+      <section class="rule-section">
+        <h3 data-i18n="template">模板</h3>
+        <div class="form-row">
+          <label data-i18n="template">模板</label>
+          <select id="ruleTemplate" class="form-select"></select>
+          <button class="btn" type="button" id="btnApplyTemplate" data-i18n="applyTemplate">应用模板</button>
+        </div>
+        <label class="block-label" data-i18n="templateBody">邮件模板</label>
+        <textarea id="ruleTemplateBody" class="form-input template-input" rows="10"></textarea>
+        <p class="muted" id="templateHint"></p>
+        <label class="block-label" data-i18n="placeholders">可用占位符</label>
+        <p class="muted" data-i18n="placeholderHint">发送时会替换成真实内容。</p>
+        <div id="rulePlaceholders" class="placeholder-list"></div>
+      </section>
+
+      <section class="rule-section">
+        <h3 data-i18n="recipients">收件人</h3>
+        <div id="ruleRecipients" class="recipient-list"></div>
+        <p class="muted" id="ruleIncompleteHint" style="display:none;" data-i18n="incompleteHint">收件人为空，规则不完整，不能启用。</p>
+        <p class="muted" id="ruleEmailHint" style="display:none;"></p>
+      </section>
+
+      <div class="rule-actions">
+        <a class="btn" href="system.html" data-i18n="cancel">取消</a>
+        <button class="btn btn-primary" type="submit" data-i18n="save">保存</button>
+      </div>
+    </form>
+  </div>
+  <div id="confirmDialog" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3 id="confirmTitle" data-i18n="applyTemplate">应用模板</h3>
+      <p class="muted" id="confirmMessage" data-i18n="applyTemplateConfirm">将会覆盖输入框中的内容，确定应用模板？</p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnConfirmCancel" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="btnConfirmOk" data-i18n="applyTemplate">应用模板</button>
+      </div>
+    </div>
+  </div>
+  <div id="smartPickerDialog" class="modal-overlay" style="display:none;">
+    <div class="modal-card smart-picker-card">
+      <h3 id="smartPickerTitle" data-i18n="smartPicker">SMART 占位符</h3>
+      <div class="table-wrap" id="smartPickerWrap">
+        <table class="smart-table resizable-table">
+          <thead>
+            <tr>
+              <th data-sort="id" data-key="id"><span class="th-label" data-i18n="attrId">条目号</span><span class="resizer"></span></th>
+              <th data-sort="name" data-key="name"><span class="th-label" data-i18n="name">名称</span><span class="resizer"></span></th>
+              <th data-key="actions"><span class="th-label" data-i18n="placeholder">占位符</span></th>
+            </tr>
+          </thead>
+          <tbody id="smartPickerBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnCloseSmartPicker" data-i18n="close">关闭</button>
+      </div>
+    </div>
+  </div>
+  <div id="settingsToast" class="settings-toast" style="display:none;"></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/mail_rules.js"></script>
+</body>
+</html>

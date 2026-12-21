@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Scruhuge</title>
+</head>
+<body>
+  <script>
+    const tab = new URLSearchParams(location.search).get('tab');
+    location.replace(tab === 'system' ? 'system.html' : 'personal.html');
+  </script>
+</body>
+</html>

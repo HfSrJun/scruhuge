@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh" class="i18n-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/logo.png?v=2">
+  <title>Scruhuge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/profile.js"></script>
+  <script>
+    (function(){
+      var corners = prefGet("corners") !== "round";
+      document.documentElement.classList.toggle("corners-sharp", corners);
+      var stripeOn = prefGet("cardStripeEnabled") !== "false";
+      var stripe = stripeOn ? (prefGet("cardStripe") || "top") : "";
+      document.documentElement.classList.toggle("stripe-off", !stripeOn);
+      document.documentElement.classList.toggle("stripe-right", stripe === "right");
+      document.documentElement.classList.toggle("stripe-top", stripe === "top");
+      document.documentElement.classList.toggle("stripe-bottom", stripe === "bottom");
+    })();
+  </script>
+</head>
+<body class="theme-light" data-page="dashboard">
+  <div class="app-container">
+    <nav class="navbar">
+      <div class="nav-left">
+        <h1 class="nav-brand"><img src="img/logo.png?v=2" alt="" class="nav-logo">Scruhuge</h1>
+      </div>
+            <div class="nav-right">
+        <button class="btn btn-sm icon-only" id="btnRefresh" type="button" title="" aria-label="refresh">↻</button>
+        <select id="navLang" class="nav-lang" title=""></select>
+        <button class="btn btn-sm" id="btnTheme" type="button"></button>
+        <div class="dropdown" id="userDropdown">
+          <span class="nav-user" id="navUser"></span>
+          <div class="dropdown-content">
+            <a href="personal.html" data-i18n="personalSettings">个人设置</a>
+            <a id="menuSystemSettings" href="system.html" style="display:none;" data-i18n="systemSettings">系统设置</a>
+            <a onclick="logout()" data-i18n="logout">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <div class="title-row">
+        <div>
+          <div class="page-label" data-i18n="dashboardLabel">硬盘总览</div>
+          <h2 class="page-title" data-i18n="dashboardTitle">Dashboard</h2>
+        </div>
+        <button class="btn layout-edit-btn" id="btnEditLayout" type="button" data-i18n="editLayout">编辑布局</button>
+        <div class="layout-extras" id="layoutExtras" style="display:none;">
+          <button class="btn" id="btnAddTextCard" type="button" data-i18n="addTextCard">添加文本卡片</button>
+          <button class="btn" id="btnAddTitle" type="button" data-i18n="addTitleRow">添加标题行</button>
+        </div>
+      </div>
+      <div class="toolbar toolbar-right">
+        <div class="btn-group sort-group">
+          <button class="btn sort-btn" data-sort="name" type="button" data-i18n="sortByName">按名称</button>
+          <button class="btn sort-btn" data-sort="model" type="button" data-i18n="sortByModel">按型号</button>
+          <button class="btn sort-btn" data-sort="serial" type="button" data-i18n="sortBySerial">按序列号</button>
+          <button class="btn sort-btn" data-sort="path" type="button" data-i18n="sortByPath">按路径</button>
+          <button class="btn sort-btn" data-sort="custom" type="button" data-i18n="custom">自定义</button>
+        </div>
+        <button class="btn" id="btnDeviceToggle" type="button" data-i18n="groupByDevice">按设备分组</button>
+        <button class="btn" id="btnGroupToggle" type="button" data-i18n="groupByArray">按阵列分组</button>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btnViewCards" type="button" data-i18n="cards">卡片</button>
+          <button class="btn" id="btnViewTable" type="button" data-i18n="table">表格</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="dashboardContent" class="dashboard-content"></div>
+
+  <div id="arrayDialog" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3 data-i18n="editArray">编辑阵列</h3>
+      <input type="hidden" id="arrayKey">
+      <div class="form-row">
+        <label data-i18n="systemName">系统名称</label>
+        <div id="arraySystemName" class="form-static"></div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="customNameOverride">自定义名称</label>
+        <input type="text" id="editArrayName" class="form-input">
+      </div>
+      <div class="form-row">
+        <label data-i18n="arrayNote">阵列简介</label>
+        <textarea id="editArrayNote" class="form-input" rows="3"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnCancelArray" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="btnSaveArray" data-i18n="save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="deviceDialog" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3 data-i18n="editDevice">编辑设备</h3>
+      <input type="hidden" id="deviceKey">
+      <div class="form-row">
+        <label data-i18n="backendAddress">采集器地址</label>
+        <div id="deviceAddress" class="form-static"></div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="deviceCustomName">设备名称</label>
+        <input type="text" id="editDeviceName" class="form-input">
+      </div>
+      <p class="muted" data-i18n="deviceNameHint">仅影响设备名称的显示。采集器地址与密钥在系统设置中修改。</p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnCancelDevice" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="btnSaveDevice" data-i18n="save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="widgetDialog" class="modal-overlay" style="display:none;">
+    <form class="modal-card" id="widgetDialogForm">
+      <h3 id="widgetDialogTitle" data-i18n="edit">编辑</h3>
+      <input type="hidden" id="widgetId">
+      <input type="hidden" id="widgetKind">
+      <div class="form-row">
+        <label data-i18n="title">标题</label>
+        <input type="text" id="widgetTitle" class="form-input">
+      </div>
+      <div class="form-row" id="widgetBodyRow">
+        <label data-i18n="body">正文</label>
+        <textarea id="widgetBody" class="form-input" rows="4"></textarea>
+      </div>
+      <div class="form-row" id="widgetStripeRow" style="display:none;">
+        <label data-i18n="widgetStripeEnabled">卡片显示彩边</label>
+        <label class="checkbox-label"><input type="checkbox" id="widgetStripeEnabled"></label>
+      </div>
+      <div class="form-row" id="widgetColorRow" style="display:none;">
+        <label data-i18n="stripeColor">彩边颜色</label>
+        <div class="widget-color-controls">
+          <input type="color" id="widgetColorPicker" value="#34d399" aria-label="Stripe color">
+          <input type="text" id="widgetColor" class="form-input widget-color-input" placeholder="#34d399" maxlength="7">
+          <div class="widget-color-presets">
+            <button class="color-swatch" type="button" data-widget-color="ok" style="--swatch:var(--ok);" title="#34d399" aria-label="#34d399"></button>
+            <button class="color-swatch" type="button" data-widget-color="#3b82f6" style="--swatch:#3b82f6;" title="#3b82f6" aria-label="#3b82f6"></button>
+            <button class="color-swatch" type="button" data-widget-color="#8b5cf6" style="--swatch:#8b5cf6;" title="#8b5cf6" aria-label="#8b5cf6"></button>
+            <button class="color-swatch" type="button" data-widget-color="#f59e0b" style="--swatch:#f59e0b;" title="#f59e0b" aria-label="#f59e0b"></button>
+            <button class="color-swatch" type="button" data-widget-color="#f43f5e" style="--swatch:#f43f5e;" title="#f43f5e" aria-label="#f43f5e"></button>
+            <button class="color-swatch" type="button" data-widget-color="#64748b" style="--swatch:#64748b;" title="#64748b" aria-label="#64748b"></button>
+          </div>
+          <div class="muted widget-color-hint" data-i18n="stripeColorHint">选择预设色或输入十六进制颜色（例如 #34d399）。</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnCancelWidget" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" type="submit" data-i18n="save">保存</button>
+      </div>
+    </form>
+  </div>
+  <div id="dashboardToast" class="settings-toast" style="display:none;"></div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

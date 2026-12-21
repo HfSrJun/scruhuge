@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh" class="i18n-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/logo.png?v=2">
+  <title>Scruhuge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/profile.js"></script>
+  <script>
+    (function(){
+      var corners = prefGet("corners") !== "round";
+      document.documentElement.classList.toggle("corners-sharp", corners);
+      var stripeOn = prefGet("cardStripeEnabled") !== "false";
+      var stripe = stripeOn ? (prefGet("cardStripe") || "top") : "";
+      document.documentElement.classList.toggle("stripe-off", !stripeOn);
+      document.documentElement.classList.toggle("stripe-right", stripe === "right");
+      document.documentElement.classList.toggle("stripe-top", stripe === "top");
+      document.documentElement.classList.toggle("stripe-bottom", stripe === "bottom");
+    })();
+  </script>
+</head>
+<body class="theme-light" data-page="data">
+  <div class="app-container">
+    <nav class="navbar">
+      <div class="nav-left">
+        <h1 class="nav-brand"><img src="img/logo.png?v=2" alt="" class="nav-logo">Scruhuge</h1>
+      </div>
+      <div class="nav-right">
+        <button class="btn btn-sm icon-only" id="btnRefresh" type="button" title="" aria-label="refresh">&#8635;</button>
+        <select id="navLang" class="nav-lang" title=""></select>
+        <button class="btn btn-sm" id="btnTheme" type="button"></button>
+        <div class="dropdown" id="userDropdown">
+          <span class="nav-user" id="navUser"></span>
+          <div class="dropdown-content">
+            <a href="personal.html" data-i18n="personalSettings">个人设置</a>
+            <a id="menuSystemSettings" href="system.html" style="display:none;" data-i18n="systemSettings">系统设置</a>
+            <a onclick="logout()" data-i18n="logout">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <div>
+        <div class="page-label" data-i18n="dataManagement">数据管理</div>
+        <h2 class="page-title" data-i18n="viewData">查看数据</h2>
+      </div>
+      <div>
+        <button class="btn" id="btnBack" type="button" data-i18n="back">返回</button>
+      </div>
+    </div>
+
+    <div class="settings-content">
+            <div class="settings-section" id="dataSummarySection">
+        <div class="settings-card" id="dataSummary"></div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-card">
+          <p class="muted" id="listHint"></p>
+          <div class="table-wrap">
+            <table class="settings-table resizable-table" data-resize-key="dataTableWidths">
+              <thead>
+                <tr>
+                  <th data-sort="name" data-key="name"><span class="th-label" data-i18n="name">名称</span><span class="resizer"></span></th>
+                  <th data-sort="model" data-key="model"><span class="th-label" data-i18n="model">型号</span><span class="resizer"></span></th>
+                  <th data-sort="serial" data-key="serial"><span class="th-label" data-i18n="serial">序列号</span><span class="resizer"></span></th>
+                  <th data-sort="capacity" data-key="capacity"><span class="th-label" data-i18n="capacity">容量</span><span class="resizer"></span></th>
+                  <th data-sort="uuid" data-key="uuid"><span class="th-label" data-i18n="uuid">UUID</span><span class="resizer"></span></th>
+                  <th data-sort="samples" data-key="samples"><span class="th-label" data-i18n="sampleCount">历史样本</span><span class="resizer"></span></th>
+                  <th data-sort="dataSize" data-key="dataSize"><span class="th-label" data-i18n="dataSize">数据大小</span><span class="resizer"></span></th>
+                  <th data-key="clear"><span class="th-label" data-i18n="clearHistory">清空历史</span><span class="resizer"></span></th>
+                  <th data-key="actions"><span class="th-label" data-i18n="actions">操作</span><span class="resizer"></span></th>
+                </tr>
+              </thead>
+              <tbody id="deviceListBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="confirmDialog" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3 id="confirmTitle" data-i18n="confirm">确认</h3>
+      <p class="muted" id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnConfirmCancel" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="btnConfirmOk" data-i18n="confirm">确认</button>
+      </div>
+    </div>
+  </div>
+  <div id="settingsToast" class="settings-toast" style="display:none;"></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/lists.js"></script>
+</body>
+</html>

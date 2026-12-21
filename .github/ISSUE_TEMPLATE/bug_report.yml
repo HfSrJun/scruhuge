@@ -1,0 +1,41 @@
+name: Bug report
+description: Something collects, displays, or alerts incorrectly
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Scruhuge stores its state in `config/`. If you can, attach `config/devices.json` with serials
+        removed. Never attach `metrics.db` unless a maintainer asks for it.
+  - type: input
+    id: version
+    attributes:
+      label: Version or image tag
+      placeholder: "scruhuge:local, commit sha, or release tar date"
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Host
+      options: [TrueNAS SCALE, Linux, Windows (no smartctl), Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Expected vs actual, including the disk or array involved.
+    validations:
+      required: true
+  - type: textarea
+    id: smart
+    attributes:
+      label: Relevant smartctl or zpool output
+      render: text
+      description: "Output from the host, not the container, if both are available."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Container logs
+      render: text

@@ -1,0 +1,15 @@
+FROM --platform=linux/amd64 python:3.13-slim
+
+WORKDIR /opt/scruhuge
+ENV PYTHONUNBUFFERED=1
+ENV TZ=Asia/Shanghai
+ENV SCRUHUGE_COLLECTOR_PORT=3100
+
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends     smartmontools ca-certificates tzdata util-linux     && rm -rf /var/lib/apt/lists/*     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime     && echo $TZ > /etc/timezone
+
+COPY collector_service.py /opt/scruhuge/collector_service.py
+COPY collector /opt/scruhuge/collector
+
+EXPOSE 3100
+
+CMD ["python", "/opt/scruhuge/collector_service.py"]

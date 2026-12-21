@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh" class="i18n-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/logo.png?v=2">
+  <title>Scruhuge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/profile.js"></script>
+  <script>
+    (function(){
+      var theme = prefGet("theme") || "system";
+      var dark = theme === "system"
+        ? !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+        : theme === "dark";
+      document.documentElement.classList.toggle("theme-dark", dark);
+      document.documentElement.classList.toggle("theme-light", !dark);
+      var corners = prefGet("corners") !== "round";
+      document.documentElement.classList.toggle("corners-sharp", corners);
+      var stripeOn = prefGet("cardStripeEnabled") !== "false";
+      var stripe = stripeOn ? (prefGet("cardStripe") || "top") : "";
+      document.documentElement.classList.toggle("stripe-off", !stripeOn);
+      document.documentElement.classList.toggle("stripe-right", stripe === "right");
+      document.documentElement.classList.toggle("stripe-top", stripe === "top");
+      document.documentElement.classList.toggle("stripe-bottom", stripe === "bottom");
+    })();
+  </script>
+</head>
+<body data-page="login">
+  <div class="login-container">
+    <div class="login-card">
+      <button class="btn btn-sm login-theme-btn" id="btnTheme" type="button"></button>
+      <select id="loginLang" class="form-select login-lang-select" aria-label="Language"></select>
+      <div class="logo">
+        <img src="img/logo.png?v=2" alt="Scruhuge" class="logo-mark">
+        <h1>Scruhuge</h1>
+        <p class="muted" data-i18n="loginSubtitle">硬盘健康监控</p>
+      </div>
+      <div id="loginForm">
+        <div class="form-group">
+          <label for="username" data-i18n="username">用户名</label>
+          <input type="text" id="username" name="username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="password" data-i18n="password">密码</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password">
+        </div>
+        <button type="button" id="loginButton" class="btn btn-primary btn-block" data-i18n="login">登录</button>
+        <div id="loginError" class="error-message" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

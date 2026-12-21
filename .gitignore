@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime data (config dataset content: devices.json, metrics.db, mail outbox)
+config/
+
+# Built images and scratch
+releases/
+*.tar
+_*.py
+!__init__.py
+_*.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

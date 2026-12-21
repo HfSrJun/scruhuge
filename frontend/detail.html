@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh" class="i18n-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/logo.png?v=2">
+  <title>Scruhuge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/profile.js"></script>
+  <script>
+    (function(){
+      var corners = prefGet("corners") !== "round";
+      document.documentElement.classList.toggle("corners-sharp", corners);
+      var stripeOn = prefGet("cardStripeEnabled") !== "false";
+      var stripe = stripeOn ? (prefGet("cardStripe") || "top") : "";
+      document.documentElement.classList.toggle("stripe-off", !stripeOn);
+      document.documentElement.classList.toggle("stripe-right", stripe === "right");
+      document.documentElement.classList.toggle("stripe-top", stripe === "top");
+      document.documentElement.classList.toggle("stripe-bottom", stripe === "bottom");
+    })();
+  </script>
+</head>
+<body class="theme-light" data-page="detail">
+  <div class="app-container">
+    <nav class="navbar">
+      <div class="nav-left">
+        <h1 class="nav-brand"><img src="img/logo.png?v=2" alt="" class="nav-logo">Scruhuge</h1>
+      </div>
+            <div class="nav-right">
+        <button class="btn btn-sm icon-only" id="btnRefresh" type="button" title="" aria-label="refresh">↻</button>
+        <select id="navLang" class="nav-lang" title=""></select>
+        <button class="btn btn-sm" id="btnTheme" type="button"></button>
+        <div class="dropdown" id="userDropdown">
+          <span class="nav-user" id="navUser"></span>
+          <div class="dropdown-content">
+            <a href="personal.html" data-i18n="personalSettings">个人设置</a>
+            <a id="menuSystemSettings" href="system.html" style="display:none;" data-i18n="systemSettings">系统设置</a>
+            <a onclick="logout()" data-i18n="logout">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="page-header">
+      <div>
+        <div class="page-label" data-i18n="deviceDetail">设备详情</div>
+        <h2 class="page-title" id="deviceName">加载中...</h2>
+      </div>
+      <div>
+        <button class="btn" id="btnBack" type="button" data-i18n="back">返回</button>
+      </div>
+    </div>
+
+    <div class="detail-content">
+      <div class="detail-card">
+        <div class="detail-card-head">
+          <h3 data-i18n="basicInfo">基本信息</h3>
+          <button class="btn btn-sm" id="btnEdit" type="button" data-i18n="edit">编辑</button>
+        </div>
+        <div class="detail-meta-grid" id="deviceMeta"></div>
+        <div class="smart-overall-box" id="smartOverallBox">
+          <div class="smart-overall-row">
+            <span class="label" data-i18n="smartOverall">SMART健康判据</span>
+            <strong id="smartOverallStatus" class="value">-</strong>
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="ignoreSmartOverall">
+            <span data-i18n="ignoreSmartOverall">禁用此条件</span>
+          </label>
+          <p class="muted" data-i18n="ignoreSmartOverallHint">禁用后仅通过临界值条件判定健康</p>
+        </div>
+        <h3 style="margin-top:32px;" data-i18n="smartAttrs">SMART 属性</h3>
+        <p class="muted threshold-legend" data-i18n="thresholdLegendYellow">黄色表示这项有推荐阈值，但当前未启用。</p>
+        <div class="toolbar">
+          <label class="checkbox-label">
+            <span data-i18n="historyRange">历史范围</span>
+            <select id="historyDuration" class="form-select compact-select">
+              <option value="week" data-i18n="rangeWeek">一周</option>
+              <option value="month" data-i18n="rangeMonth">一月</option>
+              <option value="year" data-i18n="rangeYear">一年</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="smart-table resizable-table" data-resize-key="smartTableWidths">
+            <thead>
+              <tr>
+                <th data-sort="id" data-key="id"><span class="th-label" data-i18n="attrId">条目号</span><span class="resizer"></span></th>
+                <th data-sort="name" data-key="name"><span class="th-label" data-i18n="name">名称</span><span class="resizer"></span></th>
+                <th data-sort="transformed" data-key="transformed"><span class="th-label" data-i18n="transformed">转换后</span><span class="resizer"></span></th>
+                <th data-sort="raw" data-key="raw"><span class="th-label" data-i18n="raw">原始值</span><span class="resizer"></span></th>
+                <th data-sort="threshold" data-key="threshold"><span class="th-label" data-i18n="threshold">临界值</span><span class="resizer"></span></th>
+                <th data-sort="status" data-key="status"><span class="th-label" data-i18n="verdict">判定</span><span class="resizer"></span></th>
+                <th data-key="history"><span class="th-label" data-i18n="history">历史</span><span class="resizer"></span></th>
+              </tr>
+            </thead>
+            <tbody id="smartTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="editDialog" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3 data-i18n="editDevice">编辑硬盘信息</h3>
+      <div class="form-row">
+        <label class="checkbox-label"><input type="checkbox" id="editHidden"> <span data-i18n="hideDevice">隐藏此硬盘</span></label>
+      </div>
+      <div class="form-row" id="editNameRow">
+        <label data-i18n="customName">自定义名称</label>
+        <input type="text" id="editName" class="form-input">
+      </div>
+      <div class="form-row" id="editNoteRow">
+        <label data-i18n="note">备注</label>
+        <textarea id="editNote" class="form-input" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <label data-i18n="capacityUnit">容量单位</label>
+        <select id="editCapacityPreset" class="form-select">
+          <option value="GB">GB</option>
+          <option value="GiB">GiB</option>
+          <option value="TB">TB</option>
+          <option value="TiB">TiB</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label data-i18n="capacityBase">容量换算</label>
+        <select id="editCapacityBase" class="form-select">
+          <option value="1000">1000 (SI)</option>
+          <option value="1024">1024 (IEC)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label><input type="checkbox" id="editCapacityApplyModel"> <span data-i18n="applyCapacitySameModel">容量显示应用到同型号硬盘</span></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-danger" type="button" id="btnArchive" data-i18n="archiveDevice">归档</button>
+        <button class="btn" type="button" id="btnCancelEdit" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="btnSaveEdit" data-i18n="save">保存</button>
+      </div>
+    </div>
+  </div>
+  <div id="archiveDialog" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3 data-i18n="archiveConfirmTitle">归档硬盘</h3>
+      <p class="muted" data-i18n="archiveConfirmHint">归档后此硬盘会从总览中隐藏。重新上线时会自动解除归档。</p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnCancelArchive" data-i18n="cancel">取消</button>
+        <button class="btn btn-danger" type="button" id="btnConfirmArchive" data-i18n="archiveDevice">归档</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/detail.js"></script>
+
+  <div id="historyDialog" class="modal-overlay history-modal" style="display:none;">
+    <div class="modal-card" style="max-width:720px;width:92%;">
+      <h3 id="historyTitle">历史</h3>
+      <div class="history-filters">
+        <div class="history-row">
+          <label class="checkbox-label"><span data-i18n="startTime">开始时间</span>
+            <input id="historyStart" type="datetime-local" class="form-input">
+          </label>
+          <button class="btn btn-sm" type="button" id="btnHistoryEarliest" data-i18n="fromEarliest">从最早</button>
+        </div>
+        <div class="history-row">
+          <label class="checkbox-label"><span data-i18n="endTime">结束时间</span>
+            <input id="historyEnd" type="datetime-local" class="form-input">
+          </label>
+          <button class="btn btn-sm" type="button" id="btnHistoryLatest" data-i18n="toLatest">到最新</button>
+        </div>
+        <div class="history-row history-row-query">
+          <label class="checkbox-label"><span data-i18n="historyLimit">最大条数</span>
+            <select id="historyPopupLimit" class="form-select compact-select">
+              <option value="50">50</option>
+              <option value="200" selected>200</option>
+              <option value="500">500</option>
+              <option value="1000">1000</option>
+            </select>
+          </label>
+          <button class="btn btn-sm btn-primary" type="button" id="btnHistoryQuery" data-i18n="query">查询</button>
+          <span id="historyCount" class="muted history-count"></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="smart-table">
+          <thead><tr><th data-i18n="time">时间</th><th data-i18n="value">数值</th></tr></thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnCloseHistory" data-i18n="close">关闭</button>
+      </div>
+    </div>
+  </div>
+  <div id="thresholdDialog" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3 data-i18n="customThreshold">自定义临界值</h3>
+      <div class="form-row"><strong id="thresholdAttrName"></strong></div>
+      <div class="form-row muted" id="thresholdDefaultText"></div>
+      <div class="form-row">
+        <label><input type="radio" name="thresholdMode" value="disabled" checked> <span data-i18n="useDisabled">禁用</span></label>
+      </div>
+      <div class="form-row">
+        <label><input type="radio" name="thresholdMode" value="custom"> <span data-i18n="useCustom">自定义</span></label>
+      </div>
+      <div id="thresholdCustomFields">
+      <div class="form-row"><label data-i18n="compareOp">比较方式</label>
+        <select id="thresholdOp" class="form-select">
+          <option value="gte" data-i18n="opGte">≥</option>
+          <option value="lte" data-i18n="opLte">≤</option>
+        </select>
+      </div>
+      <div class="form-row muted" data-i18n="thresholdHint">寿命类指标通常选小于等于，错误计数通常选大于等于。</div>
+      <div class="form-row"><label data-i18n="warnAt">黄色阈值</label><input id="thresholdWarn" class="form-input" type="number"></div>
+      <div class="form-row"><label data-i18n="failAt">红色阈值</label><input id="thresholdFail" class="form-input" type="number"></div>
+      </div>
+      <div class="form-row status-failed" id="thresholdError" style="display:none;"></div>
+      <div class="form-row" id="applyModelRow" style="display:none;"><label><input type="checkbox" id="thresholdApplyModel"> <span data-i18n="applySameModel">同时应用到同型号硬盘</span></label></div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnCancelThreshold" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" type="button" id="btnSaveThreshold" data-i18n="save">保存</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
