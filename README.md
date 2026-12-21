@@ -182,6 +182,12 @@ To submit a translation: fork the repository, create a branch, edit the JSON fil
 
 提交翻译的流程：fork 仓库并创建分支，修改对应 JSON 文件，启动应用切换到目标语言检查相关页面；提交前清空 `config/`，不要附带运行数据、真实主机名、含个人信息的截图或任何密钥。随后发起 Pull Request，说明修改内容与验证方式。
 
+## Releases / 发版
+
+To release, maintainers only need to publish a new tag and GitHub Release. The [release workflow](.github/workflows/release.yml) runs on every published release, builds both `linux/amd64` images, and pushes them to Docker Hub as `hfsr/scruhuge-web:<tag>`, `hfsr/scruhuge-web:latest`, `hfsr/scruhuge-collector:<tag>`, and `hfsr/scruhuge-collector:latest`.
+
+发版时只需在 GitHub 上创建并发布带新标签的 Release。[发布工作流](.github/workflows/release.yml) 会在每次 Release 发布后自动运行，构建两个 `linux/amd64` 镜像并推送到 Docker Hub：`hfsr/scruhuge-web:<tag>`、`hfsr/scruhuge-web:latest`、`hfsr/scruhuge-collector:<tag>`、`hfsr/scruhuge-collector:latest`。
+
 ## License / 许可证
 
 Scruhuge is released under the [MIT License](LICENSE). Copyright (c) 2026 HfSr.
