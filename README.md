@@ -1,6 +1,6 @@
 # Scruhuge
 
-Scruhuge is an independent, self-hosted SMART disk health monitoring tool for Linux. Inspired by scrutiny ([project page](https://github.com/Analog-Devices-UK/scrutiny)), it aims for a more comprehensive feature set. Its interface, collector, and storage layer are original implementations. It continuously records disk health history, presents array topology, and notifies you by email when a drive needs attention.
+Scruhuge is an independent, self-hosted SMART disk health monitoring tool for Linux. Inspired by scrutiny ([project page](https://github.com/AnalogJ/scrutiny)), it aims for a more comprehensive feature set. Its interface, collector, and storage layer are original implementations. It continuously records disk health history, presents array topology, and notifies you by email when a drive needs attention.
 
 Scruhuge 是一款独立的、可自托管的 Linux 硬盘健康检测工具。它受到 scrutiny 启发（[项目主页](https://github.com/AnalogJ/scrutiny)），但功能设计上更加全面。界面、采集器与存储层均为原创实现。它会持续记录硬盘健康历史、呈现阵列拓扑，并在硬盘出现异常时通过邮件通知你。
 
