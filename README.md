@@ -2,7 +2,7 @@
 
 Scruhuge is an independent, self-hosted SMART disk health monitoring tool for Linux. Inspired by scrutiny ([project page](https://github.com/Analog-Devices-UK/scrutiny)), it aims for a more comprehensive feature set. Its interface, collector, and storage layer are original implementations. It continuously records disk health history, presents array topology, and notifies you by email when a drive needs attention.
 
-Scruhuge 是一款独立的、可自托管的 Linux 硬盘健康检测工具。它受到 scrutiny 启发（[项目主页](https://github.com/Analog-Devices-UK/scrutiny)），但功能设计上更加全面。界面、采集器与存储层均为原创实现。它会持续记录硬盘健康历史、呈现阵列拓扑，并在硬盘出现异常时通过邮件通知你。
+Scruhuge 是一款独立的、可自托管的 Linux 硬盘健康检测工具。它受到 scrutiny 启发（[项目主页](https://github.com/AnalogJ/scrutiny)），但功能设计上更加全面。界面、采集器与存储层均为原创实现。它会持续记录硬盘健康历史、呈现阵列拓扑，并在硬盘出现异常时通过邮件通知你。
 
 ## Screenshots / 界面预览
 
@@ -181,12 +181,6 @@ To add a new language, create `frontend/i18n/<code>.json` with the same three fi
 To submit a translation: fork the repository, create a branch, edit the JSON files, start the app, switch to your language, and inspect the affected pages. Empty `config/` before committing, and never include runtime data, real host names, personal screenshots, or secrets. Open a pull request describing what you changed and how you verified it.
 
 提交翻译的流程：fork 仓库并创建分支，修改对应 JSON 文件，启动应用切换到目标语言检查相关页面；提交前清空 `config/`，不要附带运行数据、真实主机名、含个人信息的截图或任何密钥。随后发起 Pull Request，说明修改内容与验证方式。
-
-## Releases / 发版
-
-To release, maintainers only need to publish a new tag and GitHub Release. The [release workflow](.github/workflows/release.yml) runs on every published release, builds both `linux/amd64` images, and pushes them to Docker Hub as `hfsr/scruhuge-web:<tag>`, `hfsr/scruhuge-web:latest`, `hfsr/scruhuge-collector:<tag>`, and `hfsr/scruhuge-collector:latest`.
-
-发版时只需在 GitHub 上创建并发布带新标签的 Release。[发布工作流](.github/workflows/release.yml) 会在每次 Release 发布后自动运行，构建两个 `linux/amd64` 镜像并推送到 Docker Hub：`hfsr/scruhuge-web:<tag>`、`hfsr/scruhuge-web:latest`、`hfsr/scruhuge-collector:<tag>`、`hfsr/scruhuge-collector:latest`。
 
 ## License / 许可证
 
